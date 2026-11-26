@@ -93,14 +93,85 @@ class UARTSender
 
 };
 
+
+
 class UARTReader{
     public:
-        void UartParse(byte *b, char *command, float *value, bool* cycle_end);
+    
+    
+    void UartParseCMD(byte *b, char *command, float *value, bool* cycle_end);
 
+    // @brief Decodes a single byte of data in accordance to IGS-SATNAV frame
+    bool UartParse(byte data);
+
+    /* 
+    * @brief Converts parsed data to a specific data type
+    *
+    * @param *Target Points to a specific memory address where the "Content" is to be stored.
+    * @param *Content The data to be stored in "Target" location.
+    * @param _TypeByte Specifies which type of data the "Content" is.
+    * 
+    */
+    bool ConvertContent(int *Target, byte *Content, char _TypeByte);
+
+    /* 
+    * @brief Converts parsed data to a specific data type
+    *
+    * @param *Target Points to a specific memory address where the "Content" is to be stored.
+    * @param *Content The data to be stored in "Target" location.
+    * @param _TypeByte Specifies which type of data the "Content" is.
+    * 
+    */
+    bool ConvertContent(float *Target, byte *Content, char _TypeByte);
+    
+    struct double_Actions {
+        
+        const char *key;
+        double *target;
+        
+    };
+
+    struct float_Actions {
+        
+        const char *key;
+        float *target;
+        
+    };
+    
+    struct int_Actions {
+        
+        const char *key;
+        int *target;
+        
+    };
+    
+    static const float_Actions myActions[];
+    static const size_t myActionsLength;
+    //static const int_Actions i_myActions[];
+    
+    // Converts decoded data
+    int SolveDecodedData(size_t myActionsLength);
+    
     private:
-
+    
     #define CMD_LEN 6
     #define MAX_DATA_LEN 64 
+
+    char arr_DataTypeByte[2];
+    byte Data_Content[8];
+    int DataByteLength = 0;
+    byte TypeByte_byte;
+    
+
+     enum RadioParserState {
+        StartByte,
+        DataTypeByte,
+        TypeByte,
+        LenghtByte,
+        DataByte,
+        R_EndByte,
+        StopProcess
+    };
 
     enum ParserState {
         Idle,
@@ -110,7 +181,12 @@ class UARTReader{
         EndByte
     };
 
+
+    
     ParserState _parserstate = Idle;
+    RadioParserState _radioparserstate;
+
+    void resetParser();
 
     byte command[CMD_LEN];
     byte data_arr[4];
@@ -118,9 +194,7 @@ class UARTReader{
     uint8_t command_index = 0;
     uint8_t data_index = 0;
     uint8_t data_length = 0;
-
-
-    void resetParser();
-
-
+    
+    int Data_Content_indx = 0;
+    int DataTypeByte_indx = 0;
 };
